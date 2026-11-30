@@ -4,8 +4,11 @@ import compression from 'compression';
 import express from 'express';
 //import rateLimit from 'express-rate-limit';
 import morgan from 'morgan';
-import { markdownNegotiation } from './server/markdown-negotiation.js';
-import { securityHeaders } from './server/security-headers.js';
+import {
+  cachedMarkdown,
+  markdownNegotiation,
+} from './server/markdown-negotiation.js';
+import { securityHeaders, ssrCacheControl } from './server/security-headers.js';
 
 // Short-circuit the type-checking of the built output.
 const BUILD_PATH = './dist/server/index.js';
@@ -15,8 +18,10 @@ const PORT = Number.parseInt(process.env.PORT || '3000', 10);
 const app = express();
 
 app.use(compression());
-app.use(markdownNegotiation);
 app.disable('x-powered-by');
+/* Before everything that sends a response, so the prerendered pages and the static files get the headers too */
+app.use(securityHeaders);
+app.use(markdownNegotiation);
 
 /* Serve /.well-known/api-catalog with correct Content-Type (RFC 9727) */
 app.get('/.well-known/api-catalog', (_req, res) => {
@@ -74,9 +79,22 @@ if (DEVELOPMENT) {
     max: 100, // limit each IP to 100 requests per windowMs for prerendered HTML
   }); */
 
+  /* The changelog is filtered by its search params in its loader (app/routes/changelog). Only the
+   * page without them is prerendered, so with them, its HTML and data come from React Router.
+   * Also with a trailing slash, which React Router redirects away from, keeping the params. So
+   * does the markdown version, which has every version on one page (Accept is set by
+   * markdownNegotiation). */
+  const isDynamicChangelog = (req) =>
+    /^\/(?:no|en)\/changelog(?:\/|\.data)?$/.test(req.path) &&
+    (req.url.includes('?') || req.headers.accept === 'text/markdown');
+
   /* Serve prerendered HTML files for clean URLs (e.g., /no/intro -> /no/intro/index.html) */
   app.use((req, res, next) => {
-    if (req.path.includes('.') || req.path.startsWith('/assets')) {
+    if (
+      req.path.includes('.') ||
+      req.path.startsWith('/assets') ||
+      isDynamicChangelog(req)
+    ) {
       return next();
     }
 
@@ -88,12 +106,15 @@ if (DEVELOPMENT) {
     });
   });
 
-  app.use(express.static('dist/client', { redirect: false }));
+  const serveClient = express.static('dist/client', { redirect: false });
+  app.use((req, res, next) =>
+    isDynamicChangelog(req) ? next() : serveClient(req, res, next),
+  );
 
   // RR v8 emits the server build (not the bundled `server/app.ts`) at
-  // BUILD_PATH, so drive the request handler from it directly. `securityHeaders`
-  // replaces the middleware that the bundled `server/app.ts` used to provide.
-  app.use(securityHeaders);
+  // BUILD_PATH, so drive the request handler from it directly.
+  app.use(ssrCacheControl);
+  app.use(cachedMarkdown);
   app.use(
     createRequestHandler({
       build: () => import(BUILD_PATH),

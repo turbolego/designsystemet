@@ -44,6 +44,7 @@ import { ColorInfoTable } from '~/_components/color-info-table/color-info-table'
 import { Contributors } from '~/_components/contributors/contributors';
 import { Image } from '~/_components/image/image';
 import { ResponsiveIframe } from '~/_components/responsive-iframe/responsive-iframe';
+import { getStoryHtml, type RenderedStory } from '~/_utils/story-html';
 import { CssVariables } from '../css-variables/css-variables';
 import { DoDont } from '../do-dont/do-dont';
 import {
@@ -54,7 +55,23 @@ import { RoiCalculator } from '../roi-calculator/roi-calcuator';
 import { VideoCard } from '../video-card/video-card';
 import classes from './mdx-components.module.css';
 
-const defaultComponents = {
+/**
+ * Links to files, like /llms.txt or a page's .md version, are not app routes.
+ * The server answers them, so they need a full page load.
+ */
+const isFileLink = (href: string) =>
+  /\.[a-z0-9]+$/i.test(href.split(/[?#]/)[0].split('/').pop() ?? '');
+
+const MdxLink = ({ href = '', ...props }: LinkProps) => (
+  <Link {...props} asChild>
+    <RRLink to={href} reloadDocument={isFileLink(href)}>
+      {props.children}
+    </RRLink>
+  </Link>
+);
+
+/** Also used for markdown rendered without MDX, e.g. the changes on the changelog page */
+export const defaultComponents = {
   VideoCard,
   Alert,
   Badge,
@@ -102,16 +119,8 @@ const defaultComponents = {
   Contributors,
   ColorInfoTable,
   p: (props: ParagraphProps) => <Paragraph {...props} />,
-  Link: ({ href, ...props }: LinkProps) => (
-    <Link {...props} asChild>
-      <RRLink to={href || ''}>{props.children}</RRLink>
-    </Link>
-  ),
-  a: ({ href, ...props }: LinkProps) => (
-    <Link {...props} asChild>
-      <RRLink to={href || ''}>{props.children}</RRLink>
-    </Link>
-  ),
+  Link: MdxLink,
+  a: MdxLink,
   pre: ({
     children: {
       props: { children = '', className = '' },
@@ -122,7 +131,11 @@ const defaultComponents = {
         <pre hidden>
           <code className={className}>{children}</code>
         </pre>
-        <CodeBlock language={className.replace('language-', '')}>
+        {/* Already formatted when the MDX was compiled, see prettifyCodeBlocks */}
+        <CodeBlock
+          language={className.replace('language-', '')}
+          prettify={false}
+        >
           {children}
         </CodeBlock>
       </div>
@@ -175,17 +188,22 @@ export const MDXComponents = ({
   );
 };
 
-const Story = ({ story, language = 'html', ...rest }: LiveComponentProps) => {
-  const { stories } = useLoaderData();
+const Story = ({
+  story,
+  language = 'html',
+  ...rest
+}: Omit<LiveComponentProps, 'html'>) => {
+  const { stories } = useLoaderData() as {
+    stories?: RenderedStory[] | null;
+  };
   if (!stories) return null;
 
-  const foundStory = stories.find(
-    (s: { name: string; code: string }) => s.name === story,
-  );
+  const foundStory = stories.find((s) => s.name === story);
   if (!foundStory) return <Alert lang='en'>Story not found: {story}</Alert>;
   return (
     <LiveComponent
       story={`${foundStory.code}\n\nrender(<${foundStory.name} />)`}
+      html={getStoryHtml(foundStory)}
       language={language}
       {...rest}
     />
@@ -202,7 +220,7 @@ const DoDontComponent = ({
   children?: ReactNode;
 }) => {
   const { dodont } = useLoaderData() as {
-    dodont?: { name: string; code: string }[] | null;
+    dodont?: RenderedStory[] | null;
   };
   if (!dodont) return <Alert lang='en'>Do/Dont not found: {story}</Alert>;
 
@@ -214,6 +232,7 @@ const DoDontComponent = ({
       layout={layout}
       variant={variant}
       code={`${foundStory.code}\n\nrender(<${foundStory.name} />)`}
+      html={getStoryHtml(foundStory)}
     >
       {children}
     </DoDont>

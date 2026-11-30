@@ -1,5 +1,36 @@
 # figma-ui-kit
 
+## 1.24.1
+
+### Patch Changes
+
+- **Typography:** Font sizes in the Small and Large size modes now match code. Headings change the most: they get bigger in Small and smaller in Large. Medium does not change. ([#5609](https://github.com/digdir/designsystemet/issues/5609)) (thanks @ssb-cgn) ([#5647](https://github.com/digdir/designsystemet/pull/5647))
+
+  | Variable | Small | Large |
+  |---|---|---|
+  | `font-size/1` | 11 → 11 | 13 → 14 |
+  | `font-size/2` | 13 → 12 | 16 → 16 |
+  | `font-size/3` | 14 → 14 | 18 → 19 |
+  | `font-size/4` | 16 → 16 | 21 → 21 |
+  | `font-size/5` | 18 → 19 | 24 → 25 |
+  | `font-size/6` | 21 → 21 | 30 → 28 |
+  | `font-size/7` | 24 → 27 | 36 → 35 |
+  | `font-size/8` | 30 → 32 | 48 → 42 |
+  | `font-size/9` | 36 → 43 | 60 → 56 |
+  | `font-size/10` | 48 → 53 | 72 → 70 |
+
+- **Size:** Some sizes in the Large size mode are 1px larger, as intended. A rounding error made them 1px too small. Small and Medium do not change. ([#5648](https://github.com/digdir/designsystemet/pull/5648))
+
+  | Variable | Large |
+  |---|---|
+  | `size/3` | 13 → 14 |
+  | `size/6` | 27 → 28 |
+  | `size/9` | 41 → 42 |
+  | `size/12` | 55 → 56 |
+  | `size/15` | 69 → 70 |
+  | `size/18` | 83 → 84 |
+  | `size/30` | 139 → 140 |
+
 ## 1.24.0
 
 ### Patch Changes
@@ -9,8 +40,6 @@
 - **Search** Deprecated in Figma and will be removed in the next major version. [Read more about what you should do in Figma here](https://github.com/digdir/designsystemet/issues/5578) ([#5578](https://github.com/digdir/designsystemet/issues/5578)) ([#5596](https://github.com/digdir/designsystemet/pull/5596)) by [@Thunear](https://github.com/Thunear)
 
 ## 1.23.0
-
-_Published 2026-10-02_
 
 ### Minor Changes
 
@@ -44,8 +73,6 @@ _Published 2026-10-02_
 
 ## 1.19.0
 
-_Published 2026-08-18_
-
 ### Minor Changes
 
 - **FileUpload:** New component ([#1236](https://github.com/digdir/designsystemet/issues/1236))
@@ -58,8 +85,6 @@ _Published 2026-08-18_
 
 ## 1.17.0
 
-_Published 2026-06-26_
-
 ### Minor Changes
 
 - **Color:** The **Main color** and **Support color** collections are merged into one **Color** collection, and colors are chosen with color modes, as in code. The `main`, `support` and `neutral` component variants are removed ([#4545](https://github.com/digdir/designsystemet/issues/4545))
@@ -69,8 +94,6 @@ _Published 2026-06-26_
 - **ChipGroup:** Removed, as it isn't a component in code. Spacing between chips is a layout decision for each team ([#5025](https://github.com/digdir/designsystemet/issues/5025))
 
 ## 1.14.0
-
-_Published 2026-05-08_
 
 ### Minor Changes
 
@@ -124,8 +147,6 @@ _Published 2026-05-08_
 
 ## 1.8.0
 
-_Published 2025-12-12_
-
 ### Minor Changes
 
 - **Tag:** New `outline` variant, for tags on `surface-tinted` components and surfaces ([#3478](https://github.com/digdir/designsystemet/issues/3478))
@@ -163,8 +184,6 @@ _Published 2025-12-12_
 - Fixed missing components, mostly in examples ([#4305](https://github.com/digdir/designsystemet/issues/4305))
 
 ## 1.6.0
-
-_Published 2025-10-01_
 
 ### Minor Changes
 
@@ -216,8 +235,6 @@ _Published 2025-10-01_
 
 ## 1.0.8
 
-_Published 2025-06-04_
-
 ### Minor Changes
 
 - Variables now have Designsystemet's CSS syntax, so Dev Mode shows CSS variables that exist ([#3690](https://github.com/digdir/designsystemet/issues/3690))
@@ -258,8 +275,6 @@ _Published 2025-06-04_
 
 ## 1.0.3
 
-_Published 2025-04-07_
-
 ### Minor Changes
 
 - **Multisuggestion:** Renamed from Multiselect, as in code
@@ -293,8 +308,6 @@ _Published 2025-04-07_
 - Fixed ghost variables in examples
 
 ## 1.0.0
-
-_Published 2025-02-28_
 
 ### Minor Changes
 
